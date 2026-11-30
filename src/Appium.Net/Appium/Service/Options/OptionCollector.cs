@@ -14,6 +14,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 
 namespace OpenQA.Selenium.Appium.Service.Options
@@ -67,20 +68,23 @@ namespace OpenQA.Selenium.Appium.Service.Options
                 return string.Empty;
             }
 
+            // A null value means the capability is not set, so it must not be sent to the driver as a JSON null.
+            var capabilities = capabilitiesDictionary
+                .Where(item => item.Value != null)
+                .ToDictionary(item => item.Key, item => item.Value);
+
             if (Platform.CurrentPlatform.IsPlatformType(PlatformType.Windows))
             {
-                var copy = new Dictionary<string, object>(capabilitiesDictionary);
                 foreach (var key in AppiumServiceConstants.FilePathCapabilitiesForWindows)
                 {
-                    if (copy.TryGetValue(key, out var val) && val is string strVal)
+                    if (capabilities.TryGetValue(key, out var val) && val is string strVal)
                     {
-                        copy[key] = strVal.Replace("\\", "/");
+                        capabilities[key] = strVal.Replace("\\", "/");
                     }
                 }
-                return JsonSerializer.Serialize(copy);
             }
 
-            return JsonSerializer.Serialize(capabilitiesDictionary);
+            return JsonSerializer.Serialize(capabilities);
         }
 
         /// <summary>

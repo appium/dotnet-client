@@ -77,6 +77,21 @@ namespace Appium.Net.Integration.Tests.ServerTests
             return (string)property.GetValue(service);
         }
 
+        private static JsonDocument GetSerializedCapabilities(AppiumOptions options)
+        {
+            var collector = new OptionCollector().AddCapabilities(options);
+
+            var argsProperty = typeof(OptionCollector).GetProperty("Arguments", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(argsProperty, Is.Not.Null, "Arguments property not found. Check for signature or name changes.");
+            var args = (IList<string>)argsProperty.GetValue(collector);
+
+            int capsIndex = args.IndexOf("--default-capabilities");
+            Assert.That(capsIndex, Is.GreaterThanOrEqualTo(0));
+            Assert.That(args.Count, Is.GreaterThan(capsIndex + 1));
+
+            return JsonDocument.Parse(args[capsIndex + 1]);
+        }
+
         [TestCase("4723", "4723")]
         [TestCase("", "\"\"")]
         [TestCase("C:\\Program Files\\Appium\\log file.txt", "\"C:\\Program Files\\Appium\\log file.txt\"")]
@@ -174,7 +189,8 @@ namespace Appium.Net.Integration.Tests.ServerTests
                 output = process.StandardOutput.ReadToEnd();
                 process.WaitForExit();
             }
-            catch (Win32Exception)
+            // 2 is ERROR_FILE_NOT_FOUND on Windows and ENOENT on Linux and macOS. Any other launch error must fail the test.
+            catch (Win32Exception ex) when (ex.NativeErrorCode == 2)
             {
                 Assert.Ignore("Node.js is not available on PATH.");
                 return;
@@ -193,17 +209,7 @@ namespace Appium.Net.Integration.Tests.ServerTests
             };
             options.AddAdditionalAppiumOption("platformName", "Android");
 
-            var collector = new OptionCollector().AddCapabilities(options);
-
-            var argsProperty = typeof(OptionCollector).GetProperty("Arguments", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(argsProperty, Is.Not.Null, "Arguments property not found. Check for signature or name changes.");
-            var args = (IList<string>)argsProperty.GetValue(collector);
-
-            int capsIndex = args.IndexOf("--default-capabilities");
-            Assert.That(capsIndex, Is.GreaterThanOrEqualTo(0));
-            Assert.That(args.Count, Is.GreaterThan(capsIndex + 1));
-
-            using var caps = JsonDocument.Parse(args[capsIndex + 1]);
+            using var caps = GetSerializedCapabilities(options);
             Assert.That(caps.RootElement.GetProperty("appium:platformName").GetString(), Is.EqualTo("Android"));
 
             // On Windows, file path capabilities are normalized to forward slashes.
@@ -211,6 +217,19 @@ namespace Appium.Net.Integration.Tests.ServerTests
                 ? "C:/test/app.apk"
                 : "C:\\test\\app.apk";
             Assert.That(caps.RootElement.GetProperty("appium:app").GetString(), Is.EqualTo(expectedApp));
+        }
+
+        [Test]
+        public void OptionCollector_OmitsNullCapabilities()
+        {
+            var options = new AppiumOptions();
+            options.AddAdditionalAppiumOption("noReset", true);
+            options.AddAdditionalAppiumOption("udid", null);
+
+            using var caps = GetSerializedCapabilities(options);
+
+            Assert.That(caps.RootElement.TryGetProperty("appium:udid", out _), Is.False);
+            Assert.That(caps.RootElement.GetProperty("appium:noReset").GetBoolean(), Is.True);
         }
 
         [Test]
