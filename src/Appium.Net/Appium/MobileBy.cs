@@ -110,13 +110,13 @@ namespace OpenQA.Selenium.Appium
         /// <returns></returns>
         public static By AndroidViewMatcher(string selector) => new ByAndroidViewMatcher(selector);
 
-        /// <summary>Finds elements by predicate string with UiAutomator2 10.2.0 or later.</summary>
+        /// <summary>Finds elements by predicate string with <see href="https://appium.github.io/appium-uiautomator2-driver/latest/reference/locator-strategies/#predicate-string">UiAutomator2 driver 10.2.0 or later</see>.</summary>
         public static By AndroidPredicateString(string selector) => new ByAndroidPredicateString(selector);
 
-        /// <summary>Finds elements by class chain with UiAutomator2 10.1.0 or later.</summary>
+        /// <summary>Finds elements by class chain with <see href="https://appium.github.io/appium-uiautomator2-driver/latest/reference/locator-strategies/#class-chain">UiAutomator2 driver 10.1.0 or later</see>.</summary>
         public static By AndroidClassChain(string selector) => new ByAndroidClassChain(selector);
 
-        /// <summary>Finds elements by text with Espresso.</summary>
+        /// <summary>Finds elements by text with the Espresso driver. For UiAutomator2, use <see cref="MobileBy.AndroidPredicateString"/>.</summary>
         public static By AndroidText(string selector) => new ByAndroidText(selector);
 
         /// <summary>Finds elements by view tag with Espresso.</summary>
@@ -421,7 +421,7 @@ namespace OpenQA.Selenium.Appium
             $"ByImage({selector})";
     }
 
-    /// <summary>Finds elements by predicate string with UiAutomator2 10.2.0 or later.</summary>
+    /// <summary>Finds elements by predicate string with <see href="https://appium.github.io/appium-uiautomator2-driver/latest/reference/locator-strategies/#predicate-string">UiAutomator2 driver 10.2.0 or later</see>.</summary>
     public class ByAndroidPredicateString : MobileBy
     {
         public ByAndroidPredicateString(string selector) : base(selector, MobileSelector.AndroidPredicateString)
@@ -431,7 +431,7 @@ namespace OpenQA.Selenium.Appium
         public override string ToString() => $"ByAndroidPredicateString({selector})";
     }
 
-    /// <summary>Finds elements by class chain with UiAutomator2 10.1.0 or later.</summary>
+    /// <summary>Finds elements by class chain with <see href="https://appium.github.io/appium-uiautomator2-driver/latest/reference/locator-strategies/#class-chain">UiAutomator2 driver 10.1.0 or later</see>.</summary>
     public class ByAndroidClassChain : MobileBy
     {
         public ByAndroidClassChain(string selector) : base(selector, MobileSelector.AndroidClassChain)
@@ -441,7 +441,7 @@ namespace OpenQA.Selenium.Appium
         public override string ToString() => $"ByAndroidClassChain({selector})";
     }
 
-    /// <summary>Finds elements by text with Espresso.</summary>
+    /// <summary>Finds elements by text with the Espresso driver. For UiAutomator2, use <see cref="MobileBy.AndroidPredicateString"/>.</summary>
     public class ByAndroidText : MobileBy
     {
         public ByAndroidText(string selector) : base(selector, MobileSelector.AndroidText)

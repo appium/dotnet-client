@@ -44,19 +44,26 @@ namespace Appium.Net.Integration.Tests.Common
 
         private static IEnumerable<TestCaseData> AndroidLocators()
         {
-            yield return new TestCaseData(MobileBy.AndroidPredicateString("text == 'Settings'"), "-android predicate string", "text == 'Settings'");
-            yield return new TestCaseData(MobileBy.AndroidClassChain("**/android.widget.Button"), "-android class chain", "**/android.widget.Button");
-            yield return new TestCaseData(MobileBy.AndroidText("Settings"), "text", "Settings");
-            yield return new TestCaseData(MobileBy.AndroidViewTag("settings_button"), "-android viewtag", "settings_button");
+            yield return new TestCaseData(MobileBy.AndroidPredicateString("text == 'Settings'"),
+                typeof(ByAndroidPredicateString), "-android predicate string", "text == 'Settings'");
+            yield return new TestCaseData(MobileBy.AndroidClassChain("**/android.widget.Button"),
+                typeof(ByAndroidClassChain), "-android class chain", "**/android.widget.Button");
+            yield return new TestCaseData(MobileBy.AndroidText("Settings"),
+                typeof(ByAndroidText), "text", "Settings");
+            yield return new TestCaseData(MobileBy.AndroidViewTag("settings_button"),
+                typeof(ByAndroidViewTag), "-android viewtag", "settings_button");
         }
 
         [TestCaseSource(nameof(AndroidLocators))]
-        public void AndroidLocatorForwardsStrategyAndValue(By locator, string strategy, string value)
+        public void AndroidLocatorForwardsStrategyAndValue(By locator, Type expectedType, string strategy, string value)
         {
             var element = new FakeWebElement();
             var elements = new ReadOnlyCollection<IWebElement>(new List<IWebElement> { element });
             var singleFinder = new FakeFinder(elementToReturn: element);
             var multipleFinder = new FakeFinder(elementsToReturn: elements);
+
+            Assert.That(locator, Is.TypeOf(expectedType));
+            Assert.That(locator.ToString(), Is.EqualTo($"{expectedType.Name}({value})"));
 
             Assert.That(locator.FindElement(singleFinder), Is.SameAs(element));
             Assert.That(singleFinder.LastStrategy, Is.EqualTo(strategy));
