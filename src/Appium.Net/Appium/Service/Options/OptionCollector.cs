@@ -144,18 +144,16 @@ namespace OpenQA.Selenium.Appium.Service.Options
                     }
                 }
 
-                var optionsDictionary = capabilities;
-
-                if (optionsDictionary != null && optionsDictionary.Count > 0)
+                if (capabilities.Count > 0)
                 {
                     result.Add(CapabilitiesFlag);
                     if (Platform.CurrentPlatform.IsPlatformType(PlatformType.Windows))
                     {
-                        result.Add(ParseCapabilitiesIfWindows(optionsDictionary));
+                        result.Add(ParseCapabilitiesIfWindows(capabilities));
                     }
                     else
                     {
-                        result.Add(ParseCapabilitiesIfUNIX(optionsDictionary));
+                        result.Add(ParseCapabilitiesIfUNIX(capabilities));
                     }
                 }
 
