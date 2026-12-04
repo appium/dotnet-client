@@ -297,34 +297,30 @@ namespace OpenQA.Selenium.Appium
         /// <summary>
         /// GPS Location
         /// </summary>
+        [Obsolete("Use AndroidDriver.GetGeolocation/SetGeolocation or IOSDriver.GetSimulatedLocation/SetSimulatedLocation instead.")]
         public Location Location
         {
-            get
-            {
-                var commandResponse = ((IExecuteMethod)this).Execute(AppiumDriverCommand.GetLocation);
-                var location = new Location();
-                if (commandResponse.Value is Dictionary<string, object> locationValues)
-                {
-                    if (locationValues.TryGetValue("altitude", out var altitude))
-                    {
-                        location.Altitude = TryConvertToDouble(altitude);
-                    }
-                    if (locationValues.TryGetValue("latitude", out var latitude))
-                    {
-                        location.Latitude = TryConvertToDouble(latitude);
-                    }
-                    if (locationValues.TryGetValue("longitude", out var longitude))
-                    {
-                        location.Longitude = TryConvertToDouble(longitude);
-                    }
-                }
-                return location;
-            }
+            get => ParseLocation(((IExecuteMethod)this).Execute(AppiumDriverCommand.GetLocation).Value as Dictionary<string, object>);
             set
             {
                 var location = value ?? new Location();
                 Execute(AppiumDriverCommand.SetLocation, location.ToDictionary());
             }
+        }
+
+        internal static Location ParseLocation(IDictionary<string, object> coordinates)
+        {
+            var location = new Location();
+            if (coordinates != null)
+            {
+                coordinates.TryGetValue("altitude", out var altitude);
+                coordinates.TryGetValue("latitude", out var latitude);
+                coordinates.TryGetValue("longitude", out var longitude);
+                location.Altitude = TryConvertToDouble(altitude);
+                location.Latitude = TryConvertToDouble(latitude);
+                location.Longitude = TryConvertToDouble(longitude);
+            }
+            return location;
         }
 
         private static double TryConvertToDouble(object value)

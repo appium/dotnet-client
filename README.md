@@ -105,6 +105,19 @@ App management: Please read [issue #15807](https://github.com/appium/appium/issu
   _driver.PerformActions(actions_seq);
  ```
 
+### Device location
+
+With UiAutomator2, call `androidDriver.SetGeolocation(latitude, longitude, altitude)` and
+`androidDriver.GetGeolocation()`. The altitude is optional.
+
+With XCUITest, call `iosDriver.SetSimulatedLocation(latitude, longitude)` and
+`iosDriver.GetSimulatedLocation()`. The getter returns `null` when no simulated location is set.
+Call `iosDriver.ResetSimulatedLocation()` in test cleanup to restore the device location. XCUITest
+requires iOS 16.4+ and Xcode 14.3+ for these commands.
+
+See the [UiAutomator2 geolocation commands](https://appium.github.io/appium-uiautomator2-driver/latest/reference/execute-methods/#mobile-getgeolocation)
+and [XCUITest simulated location commands](https://appium.github.io/appium-xcuitest-driver/latest/reference/execute-methods/#mobile-getsimulatedlocation).
+
 ## Windows Application Testing
 
 > [!WARNING]
