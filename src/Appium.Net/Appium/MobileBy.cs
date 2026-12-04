@@ -33,6 +33,10 @@ namespace OpenQA.Selenium.Appium
 
             this.selector = selector;
             _searchingCriteriaName = searchingCriteriaName;
+
+            // Selenium's By.Equals and By.GetHashCode compare Description, so it must
+            // identify the strategy and the selector. Otherwise every MobileBy is equal.
+            Description = $"{searchingCriteriaName}: {selector}";
         }
 
         /// <summary>
