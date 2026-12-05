@@ -14,6 +14,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 
 namespace OpenQA.Selenium.Appium.Service.Options
@@ -60,67 +61,30 @@ namespace OpenQA.Selenium.Appium.Service.Options
             return this;
         }
 
-        private string ParseCapabilitiesIfWindows(IDictionary<string, object> capabilitiesDictionary)
-        {
-            string result = string.Empty;
-
-            if (capabilitiesDictionary != null)
-            {
-                foreach (var item in capabilitiesDictionary)
-                {
-                    object value = item.Value;
-
-                    if (value == null)
-                    {
-                        continue;
-                    }
-
-                    if (typeof(string).IsAssignableFrom(value.GetType()))
-                    {
-                        if (AppiumServiceConstants.FilePathCapabilitiesForWindows.Contains(item.Key))
-                        {
-                            value = $"\\\"{Convert.ToString(value).Replace("\\", "/")}\\\"";
-                        }
-                        else
-                        {
-                            value = $"\\\"{value}\\\"";
-                        }
-                    }
-                    else
-                    {
-                        if (typeof(bool).IsAssignableFrom(value.GetType()))
-                        {
-                            value = Convert.ToString(value).ToLowerInvariant();
-                        }
-                    }
-
-                    string key = $"\\\"{item.Key}\\\"";
-                    if (string.IsNullOrEmpty(result))
-                    {
-                        result = $"{key}: {value}";
-                    }
-                    else
-                    {
-                        result = result + ", " + key + ": " + value;
-                    }
-                }
-            }
-
-            return "\"{" + result + "}\"";
-        }
-
-        private string ParseCapabilitiesIfUNIX(IDictionary<string, object> capabilitiesDictionary)
+        private static string ParseCapabilities(IDictionary<string, object> capabilitiesDictionary)
         {
             if (capabilitiesDictionary == null)
             {
                 return string.Empty;
             }
 
-            // Serialize to JSON and escape double quotes so they survive argument parsing
-            var json = JsonSerializer.Serialize(capabilitiesDictionary);
-            // Escape double quotes with backslash for shell argument
-            var escaped = json.Replace("\"", "\\\"");
-            return $"\"{escaped}\"";
+            // A null value means the capability is not set, so it must not be sent to the driver as a JSON null.
+            var capabilities = capabilitiesDictionary
+                .Where(item => item.Value != null)
+                .ToDictionary(item => item.Key, item => item.Value);
+
+            if (Platform.CurrentPlatform.IsPlatformType(PlatformType.Windows))
+            {
+                foreach (var key in AppiumServiceConstants.FilePathCapabilitiesForWindows)
+                {
+                    if (capabilities.TryGetValue(key, out var val) && val is string strVal)
+                    {
+                        capabilities[key] = strVal.Replace("\\", "/");
+                    }
+                }
+            }
+
+            return JsonSerializer.Serialize(capabilities);
         }
 
         /// <summary>
@@ -151,14 +115,7 @@ namespace OpenQA.Selenium.Appium.Service.Options
                 if (optionsDictionary != null && optionsDictionary.Count > 0)
                 {
                     result.Add(CapabilitiesFlag);
-                    if (Platform.CurrentPlatform.IsPlatformType(PlatformType.Windows))
-                    {
-                        result.Add(ParseCapabilitiesIfWindows(optionsDictionary));
-                    }
-                    else
-                    {
-                        result.Add(ParseCapabilitiesIfUNIX(optionsDictionary));
-                    }
+                    result.Add(ParseCapabilities(optionsDictionary));
                 }
 
                 return result.AsReadOnly();
