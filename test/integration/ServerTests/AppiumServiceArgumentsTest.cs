@@ -35,6 +35,8 @@ namespace Appium.Net.Integration.Tests.ServerTests
     {
         private FileInfo _dummyAppiumJs;
 
+        // A temporary file that stands in for both appium.js and the Node.js executable. Tests that only
+        // inspect the command line pass it to UsingDriverExecutable so Build() never looks up a real Node.js.
         [SetUp]
         public void SetUp()
         {
@@ -129,6 +131,7 @@ namespace Appium.Net.Integration.Tests.ServerTests
             // so a pre-quoted value must reach the command line unchanged.
             const string preQuoted = "--require=\"C:\\Program Files\\hook.js\"";
             var service = new AppiumServiceBuilder()
+                .UsingDriverExecutable(_dummyAppiumJs)
                 .WithNodeArguments("--max-old-space-size=4096", preQuoted)
                 .WithAppiumJS(_dummyAppiumJs)
                 .WithIPAddress("127.0.0.1")
@@ -146,6 +149,7 @@ namespace Appium.Net.Integration.Tests.ServerTests
             var collector = new OptionCollector()
                 .AddArguments(new KeyValuePair<string, string>("--base-path", "/wd/hub\" --allow-insecure \"*"));
             var service = new AppiumServiceBuilder()
+                .UsingDriverExecutable(_dummyAppiumJs)
                 .WithAppiumJS(_dummyAppiumJs)
                 .WithIPAddress("127.0.0.1")
                 .UsingPort(4723)
@@ -237,6 +241,7 @@ namespace Appium.Net.Integration.Tests.ServerTests
         {
             var nodeArguments = new[] { "--max-old-space-size=4096" };
             var service = new AppiumServiceBuilder()
+                .UsingDriverExecutable(_dummyAppiumJs)
                 .WithNodeArguments(nodeArguments)
                 .WithAppiumJS(_dummyAppiumJs)
                 .WithIPAddress("127.0.0.1")
