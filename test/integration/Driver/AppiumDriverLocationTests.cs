@@ -6,6 +6,8 @@ using OpenQA.Selenium.Appium;
 
 namespace Appium.Net.Integration.Tests.Driver
 {
+    // This fixture exercises the deprecated /location endpoint for older drivers.
+#pragma warning disable CS0618
     [TestFixture]
     public class AppiumDriverLocationTests
     {
@@ -218,3 +220,4 @@ namespace Appium.Net.Integration.Tests.Driver
         }
     }
 }
+#pragma warning restore CS0618
