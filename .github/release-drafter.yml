@@ -10,6 +10,13 @@ template: |
   $CONTRIBUTORS
   
 categories:
+  # Listed first and exclusive, so a breaking PR shows up only here, at the top of the notes,
+  # where the link to its migration notes is easy to find.
+  - title: '⚠️ Breaking Changes'
+    semver-increment: 'major'
+    exclusive: true
+    when:
+      label: 'BreakingChange'
   - title: '✨ Enhancements'
     semver-increment: 'minor'
     when:
