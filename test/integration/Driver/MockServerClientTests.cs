@@ -191,6 +191,63 @@ namespace Appium.Net.Integration.Tests.Driver
             Assert.That(contexts, Is.EqualTo(new[] { "NATIVE_APP", "WEBVIEW_chrome" }));
         }
 
+        [TestCase(null)]
+        [TestCase(-7.5)]
+        public void AndroidGeolocation_UsesMobileCommandsAndOptionalAltitude(double? altitude)
+        {
+            _mockServer.OnExecuteScript("mobile: getGeolocation", new { latitude = 0, longitude = -73.125, altitude = 12.5 });
+            _mockServer.OnExecuteScript("mobile: setGeolocation", null);
+
+            var current = _driver.GetGeolocation();
+            Assert.That((current.Latitude, current.Longitude, current.Altitude), Is.EqualTo((0d, -73.125d, 12.5d)));
+
+            _driver.SetGeolocation(0, -73.125, altitude);
+            using var body = JsonDocument.Parse(_mockServer.Requests.Last().Body);
+            var args = body.RootElement.GetProperty("args")[0];
+            Assert.That(args.GetProperty("latitude").GetDouble(), Is.Zero);
+            Assert.That(args.GetProperty("longitude").GetDouble(), Is.EqualTo(-73.125));
+            Assert.That(args.TryGetProperty("altitude", out var sentAltitude), Is.EqualTo(altitude.HasValue));
+            if (altitude.HasValue)
+            {
+                Assert.That(sentAltitude.GetDouble(), Is.EqualTo(altitude.Value));
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void IOSSimulatedLocation_DistinguishesResetFromZeroCoordinates(bool hasLocation)
+        {
+            var options = new AppiumOptions { PlatformName = "iOS", AutomationName = "XCUITest" };
+            using var server = new MockAppiumServer(options.ToDictionary());
+            using var driver = new IOSDriver(server.ServerUri, options, TimeSpan.FromSeconds(10));
+            server.OnExecuteScript("mobile: getSimulatedLocation", new
+            {
+                latitude = hasLocation ? (double?)0 : null,
+                longitude = hasLocation ? (double?)-73.125 : null
+            });
+            server.OnExecuteScript("mobile: setSimulatedLocation", null);
+            server.OnExecuteScript("mobile: resetSimulatedLocation", null);
+
+            var current = driver.GetSimulatedLocation();
+            Assert.That(current.HasValue, Is.EqualTo(hasLocation));
+            if (hasLocation)
+            {
+                Assert.That(current.Value, Is.EqualTo((0d, -73.125d)));
+            }
+
+            driver.SetSimulatedLocation(0, -73.125);
+            using var set = JsonDocument.Parse(server.Requests.Last().Body);
+            var coordinates = set.RootElement.GetProperty("args")[0];
+            Assert.That(coordinates.EnumerateObject().Count(), Is.EqualTo(2));
+            Assert.That(coordinates.GetProperty("latitude").GetDouble(), Is.Zero);
+            Assert.That(coordinates.GetProperty("longitude").GetDouble(), Is.EqualTo(-73.125));
+
+            driver.ResetSimulatedLocation();
+            using var reset = JsonDocument.Parse(server.Requests.Last().Body);
+            Assert.That(reset.RootElement.GetProperty("script").GetString(), Is.EqualTo("mobile: resetSimulatedLocation"));
+            Assert.That(reset.RootElement.GetProperty("args").GetArrayLength(), Is.Zero);
+        }
+
         [Test]
         public void ClipboardCommands_EncodeAndDecodeBase64OverHttp()
         {

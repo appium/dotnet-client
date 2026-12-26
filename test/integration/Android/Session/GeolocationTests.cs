@@ -1,6 +1,5 @@
 using Appium.Net.Integration.Tests.helpers;
 using NUnit.Framework;
-using OpenQA.Selenium.Appium;
 using OpenQA.Selenium.Appium.Android;
 
 namespace Appium.Net.Integration.Tests.Android.Session.Geolocation
@@ -8,7 +7,7 @@ namespace Appium.Net.Integration.Tests.Android.Session.Geolocation
     [TestFixture]
     internal class GeolocationTests
     {
-        private AppiumDriver _driver;
+        private AndroidDriver _driver;
 
         [SetUp]
         public void BeforeAll()
@@ -39,7 +38,7 @@ namespace Appium.Net.Integration.Tests.Android.Session.Geolocation
             {
                 Assert.Ignore("Skipping GetLocationTest test in CI environment");
             }
-            var location = _driver.Location;
+            var location = _driver.GetGeolocation();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(location.ToDictionary(), Is.Not.Null);
@@ -57,14 +56,8 @@ namespace Appium.Net.Integration.Tests.Android.Session.Geolocation
             {
                 Assert.Ignore("Skipping SetLocationTest test in CI environment");
             }
-            var testLocation = new Location
-            {
-                Altitude = 10,
-                Longitude = 10,
-                Latitude = 10,
-            };
-            _driver.Location = testLocation;
-            var location = _driver.Location;
+            _driver.SetGeolocation(latitude: 10, longitude: 10, altitude: 10);
+            var location = _driver.GetGeolocation();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(location.ToDictionary(), Is.Not.Null);

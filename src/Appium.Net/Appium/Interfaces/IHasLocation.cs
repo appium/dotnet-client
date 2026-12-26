@@ -13,6 +13,7 @@ namespace OpenQA.Selenium.Appium.Interfaces
         /// <summary>
         /// Gets or sets the GPS location of this mobile device.
         /// </summary>
+        [System.Obsolete("Use AndroidDriver.GetGeolocation/SetGeolocation or IOSDriver.GetSimulatedLocation/SetSimulatedLocation instead.")]
         Location Location { get; set; }
     }
 }

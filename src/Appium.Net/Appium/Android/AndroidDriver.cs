@@ -271,6 +271,24 @@ namespace OpenQA.Selenium.Appium.Android
 
         public void ToggleLocationServices() => AndroidCommandExecutionHelper.ToggleLocationServices(this);
 
+        /// <summary>
+        /// Gets the device location using <see href="https://appium.github.io/appium-uiautomator2-driver/latest/reference/execute-methods/#mobile-getgeolocation">mobile: getGeolocation</see>.
+        /// </summary>
+        public Location GetGeolocation() => ParseLocation((IDictionary<string, object>)ExecuteScript("mobile: getGeolocation"));
+
+        /// <summary>
+        /// Sets the device location using <see href="https://appium.github.io/appium-uiautomator2-driver/latest/reference/execute-methods/#mobile-setgeolocation">mobile: setGeolocation</see>.
+        /// </summary>
+        public void SetGeolocation(double latitude, double longitude, double? altitude = null)
+        {
+            var coordinates = new Dictionary<string, object> { ["latitude"] = latitude, ["longitude"] = longitude };
+            if (altitude.HasValue)
+            {
+                coordinates["altitude"] = altitude.Value;
+            }
+            ExecuteScript("mobile: setGeolocation", coordinates);
+        }
+
         public void MakeGsmCall(string phoneNumber, GsmCallActions gsmCallAction) =>
             AndroidCommandExecutionHelper.GsmCall(this, phoneNumber, gsmCallAction);
 

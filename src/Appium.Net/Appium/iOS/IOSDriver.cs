@@ -20,6 +20,7 @@ using System.Drawing;
 using OpenQA.Selenium.Appium.iOS.Interfaces;
 using OpenQA.Selenium.Appium.WebSocket;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 
 namespace OpenQA.Selenium.Appium.iOS
@@ -190,6 +191,33 @@ namespace OpenQA.Selenium.Appium.iOS
         /// Shakes the device. This works only for Simulator.
         /// </summary>
         public void ShakeDevice() => IOSCommandExecutionHelper.ShakeDevice(this);
+
+        /// <summary>
+        /// Gets the coordinates set by <see cref="SetSimulatedLocation"/>, or null when no location is simulated.
+        /// See <see href="https://appium.github.io/appium-xcuitest-driver/latest/reference/execute-methods/#mobile-getsimulatedlocation">mobile: getSimulatedLocation</see>.
+        /// </summary>
+        public (double Latitude, double Longitude)? GetSimulatedLocation()
+        {
+            var coordinates = (IDictionary<string, object>)ExecuteScript("mobile: getSimulatedLocation");
+            var latitude = coordinates["latitude"];
+            var longitude = coordinates["longitude"];
+            if (latitude == null || longitude == null)
+            {
+                return null;
+            }
+            return (Convert.ToDouble(latitude, CultureInfo.InvariantCulture), Convert.ToDouble(longitude, CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// Sets the simulated location using <see href="https://appium.github.io/appium-xcuitest-driver/latest/reference/execute-methods/#mobile-setsimulatedlocation">mobile: setSimulatedLocation</see>.
+        /// </summary>
+        public void SetSimulatedLocation(double latitude, double longitude) =>
+            ExecuteScript("mobile: setSimulatedLocation", new Dictionary<string, object> { ["latitude"] = latitude, ["longitude"] = longitude });
+
+        /// <summary>
+        /// Clears the simulated location using <see href="https://appium.github.io/appium-xcuitest-driver/latest/reference/execute-methods/#mobile-resetsimulatedlocation">mobile: resetSimulatedLocation</see>.
+        /// </summary>
+        public void ResetSimulatedLocation() => ExecuteScript("mobile: resetSimulatedLocation");
 
         /// <summary>
         /// Hides the keyboard with the given key.
