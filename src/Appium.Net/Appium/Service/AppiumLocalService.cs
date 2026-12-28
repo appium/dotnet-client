@@ -37,7 +37,7 @@ namespace OpenQA.Selenium.Appium.Service
         private readonly int Port;
         private readonly TimeSpan InitializationTimeout;
         private readonly IDictionary<string, string> EnvironmentForProcess;
-        private readonly HttpClient SharedHttpClient;
+        private HttpClient SharedHttpClient;
         private Process Service;
         private List<string> ArgsList;
 
@@ -104,6 +104,9 @@ namespace OpenQA.Selenium.Appium.Service
             {
                 return;
             }
+
+            // DestroyProcess disposes the client. A service that starts again needs a new one.
+            SharedHttpClient ??= CreateHttpClientInstance();
 
             Service = new Process();
             Service.StartInfo.FileName = NodeJS.FullName;
@@ -236,7 +239,8 @@ namespace OpenQA.Selenium.Appium.Service
             finally
             {
                 Service?.Close();
-                SharedHttpClient.Dispose();
+                SharedHttpClient?.Dispose();
+                SharedHttpClient = null;
             }
         }
 

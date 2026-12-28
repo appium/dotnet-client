@@ -297,6 +297,27 @@ namespace Appium.Net.Integration.Tests.ServerTests
         }
 
         [Test]
+        public void CheckAbilityToStartServiceAgainAfterShutDown()
+        {
+            var service = new AppiumServiceBuilder().UsingAnyFreePort().Build();
+
+            try
+            {
+                service.Start();
+                Assert.That(service.IsRunning);
+                service.Dispose();
+                Assert.That(!service.IsRunning);
+
+                service.Start();
+                Assert.That(service.IsRunning);
+            }
+            finally
+            {
+                service.Dispose();
+            }
+        }
+
+        [Test]
         public void CheckAbilityToStartAndShutDownFewServices()
         {
             var service1 = new AppiumServiceBuilder().UsingAnyFreePort().Build();
