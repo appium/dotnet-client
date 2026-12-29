@@ -61,7 +61,6 @@ namespace OpenQA.Selenium.Appium.Service
             Port = port;
             InitializationTimeout = initializationTimeout;
             EnvironmentForProcess = environmentForProcess;
-            SharedHttpClient = CreateHttpClientInstance();
         }
 
         private static HttpClient CreateHttpClientInstance()
@@ -105,7 +104,7 @@ namespace OpenQA.Selenium.Appium.Service
                 return;
             }
 
-            // DestroyProcess disposes the client. A service that starts again needs a new one.
+            // The first start creates the client. DestroyProcess disposes it, so a later start needs a new one.
             SharedHttpClient ??= CreateHttpClientInstance();
 
             Service = new Process();

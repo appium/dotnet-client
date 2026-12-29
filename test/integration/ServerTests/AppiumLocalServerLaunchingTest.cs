@@ -297,6 +297,15 @@ namespace Appium.Net.Integration.Tests.ServerTests
         }
 
         [Test]
+        public void CheckAbilityToShutDownServiceWhichWasNeverStarted()
+        {
+            var service = new AppiumServiceBuilder().UsingAnyFreePort().Build();
+            Assert.That(!service.IsRunning);
+            Assert.DoesNotThrow(() => service.Dispose());
+            Assert.That(!service.IsRunning);
+        }
+
+        [Test]
         public void CheckAbilityToStartServiceAgainAfterShutDown()
         {
             var service = new AppiumServiceBuilder().UsingAnyFreePort().Build();
