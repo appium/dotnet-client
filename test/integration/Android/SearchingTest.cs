@@ -69,6 +69,20 @@ namespace Appium.Net.Integration.Tests.Android
         }
 
         [Test]
+        public void FindByAndroidPredicateStringTest()
+        {
+            var locator = MobileBy.AndroidPredicateString("text == 'Graphics'");
+            Assert.That(_driver.FindElement(locator).Text, Is.EqualTo("Graphics"));
+        }
+
+        [Test]
+        public void FindByAndroidClassChainTest()
+        {
+            var locator = MobileBy.AndroidClassChain("**/android.widget.TextView[`text == 'Graphics'`]");
+            Assert.That(_driver.FindElement(locator).Text, Is.EqualTo("Graphics"));
+        }
+
+        [Test]
         public void FindByXPathTest()
         {
             var byXPath = "//android.widget.TextView[contains(@text, 'Animat')]";
