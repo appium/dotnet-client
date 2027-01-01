@@ -5,6 +5,8 @@ using OpenQA.Selenium.Appium.Android;
 
 namespace Appium.Net.Integration.Tests.Android.Session.Geolocation
 {
+    // Exercise the legacy /location endpoint for backwards compatibility.
+#pragma warning disable CS0618
     [TestFixture]
     internal class GeolocationTests
     {
@@ -75,3 +77,4 @@ namespace Appium.Net.Integration.Tests.Android.Session.Geolocation
         }
     }
 }
+#pragma warning restore CS0618

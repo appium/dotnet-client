@@ -1,11 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Appium;
+using OpenQA.Selenium.Appium.Interfaces;
 
 namespace Appium.Net.Integration.Tests.Driver
 {
+    // This fixture exercises the deprecated /location endpoint for older drivers.
+#pragma warning disable CS0618
     [TestFixture]
     public class AppiumDriverLocationTests
     {
@@ -58,7 +62,10 @@ namespace Appium.Net.Integration.Tests.Driver
         [SetUp]
         public void SetUp()
         {
-            _executor = new MockCommandExecutor();
+            _executor = new MockCommandExecutor
+            {
+                ResponseToReturn = new Response("test-session", null, WebDriverResult.Success)
+            };
             _driver = new TestAppiumDriver(_executor);
         }
 
@@ -67,6 +74,18 @@ namespace Appium.Net.Integration.Tests.Driver
         {
             _driver?.Dispose();
             _executor?.Dispose();
+        }
+
+        [TestCase(typeof(AppiumDriver))]
+        [TestCase(typeof(IHasLocation))]
+        public void Location_IsObsoleteButRemainsAccessible(Type driverType)
+        {
+            var property = driverType.GetProperty(nameof(IHasLocation.Location));
+            Assert.That(property, Is.Not.Null);
+            Assert.That(property.CanRead && property.CanWrite, Is.True);
+            var obsolete = (ObsoleteAttribute)Attribute.GetCustomAttribute(property, typeof(ObsoleteAttribute));
+            Assert.That(obsolete, Is.Not.Null);
+            Assert.That(obsolete.IsError, Is.False);
         }
 
         [Test]
@@ -218,3 +237,4 @@ namespace Appium.Net.Integration.Tests.Driver
         }
     }
 }
+#pragma warning restore CS0618
