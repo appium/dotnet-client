@@ -47,6 +47,8 @@ namespace OpenQA.Selenium.Appium
             {
                 parameters.Add("metastate", metastate);
             }
+            parameters.Add("isLongPress", isLongPress);
+
             executeMethod.Execute(DriverCommand.ExecuteScript, new Dictionary<string, object> {
                 ["script"] = "mobile:pressKey",
                 ["args"] = new object[] {parameters}
