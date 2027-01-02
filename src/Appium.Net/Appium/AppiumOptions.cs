@@ -79,6 +79,10 @@ namespace OpenQA.Selenium.Appium
         /// webdriver executable.</remarks>
         public void AddAdditionalAppiumOption(string optionName, object optionValue)
         {
+            if (string.IsNullOrWhiteSpace(optionName))
+            {
+                throw new ArgumentException("Option name must not be null or empty.", nameof(optionName));
+            }
             string name = optionName.Contains(':') ? optionName : $"{VendorPrefix}:{optionName}";
             ValidateCapabilityName(name);
             additionalAppiumOptions[name] = optionValue;

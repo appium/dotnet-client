@@ -49,5 +49,17 @@ namespace Appium.Net.Integration.Tests.Options
             Assert.That(capsDict, Is.Not.Empty);
             Assert.That(capsDict, Has.Count.EqualTo(5));
         }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void AddAdditionalAppiumOptionRejectsNullOrWhitespaceOptionName(string optionName)
+        {
+            var capabilities = new AppiumOptions();
+            Assert.That(
+                () => capabilities.AddAdditionalAppiumOption(optionName, "value"),
+                Throws.ArgumentException
+            );
+        }
     }
 }
